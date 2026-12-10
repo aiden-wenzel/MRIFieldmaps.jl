@@ -81,13 +81,9 @@ function log_loss(
     )
     N1, N2, K = size(zks)
     M = size(Chi, 1)
-
-    # Reshape and project via Chi
-    Chi_z = reshape(reshape(zks, N1 * N2, K) * Chi', N1, N2, M)
-
-    # Fused calculation over broadcasted arrays
-    l_array = l_equation_elem.(Y, fjs, real.(Chi_z), imag.(Chi_z), F)
-    return real(sum(l_array))
+	Chi_Z = reshape(Chi, 1, 1, M, K) .* reshape(zks, N1, N2, 1, K) # (N1, N2, M, 1)
+	A = Y .- fjs .* F.(sum(Chi_Z, dims=4))
+	return(0.5 * norm(A) ^ 2)
 end
 
 """
