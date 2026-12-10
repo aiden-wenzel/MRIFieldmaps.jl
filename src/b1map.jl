@@ -54,14 +54,6 @@ function regularizer(zks::AbstractArray)
 end
 
 """
-Helper function. See equation 14.
-"""
-function l_equation_elem(y, f, a, b, F::Function)
-    g_val = F(complex(a, b))
-    return 0.5 * abs2(y - f * g_val)
-end
-
-"""
 Vectorized loss function. See equation 23.
 
 # In
