@@ -265,8 +265,8 @@ pdam = jim(
 
 ## Regularized B1+ mapping
 ycomb = dropdims(ycomb, dims = 3)
-beta = 0.2
-MAX_ITTER = 5000
+beta = 0.8
+MAX_ITTER = 3000
 zk_opt, fj_opt = b1_fit(beta, ycomb, chi, sin, MAX_ITTER)
 
 function normalized_rmse(x_true, x_est)
