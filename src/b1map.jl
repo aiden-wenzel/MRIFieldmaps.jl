@@ -1,6 +1,8 @@
 using Zygote
 using ADTypes: AutoReverseDiff, AutoZygote
 using Optim: optimize, LBFGS 
+using LinearAlgebra: norm
+using Statistics: median
 import Optim
 
 export roughness_penalty, regularizer, log_loss, unpack, b1_fit
@@ -248,6 +250,7 @@ function compute_f_hat(
     return top ./ bottom
 end
 
+
 """
 Perform the regularized b1 fit.
 
@@ -292,10 +295,20 @@ function b1_fit(
     z_hat = permutedims(z_hat_perm, (2, 3, 1))
     f_hat = compute_f_hat(Y, z_hat, Chi, F)
 
-    z_hat_flat = reshape(z_hat, :)
-    f_hat_flat = reshape(f_hat, :)
+	f_hat_real = real.(f_hat)
+	mask = f_hat_real .> 0.1 * maximum(f_hat_real)
+    med_f = median(f_hat_real[mask])
+    Y_norm = Y ./ med_f
+    f_hat_norm = f_hat_real ./ med_f
 
-    x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat); imag.(f_hat_flat)]
+    z_hat_flat = reshape(z_hat, :)
+    f_hat_flat = reshape(f_hat_norm, :)
+
+    # Pack only real part of f
+    x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat)]
+    # x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat)]
+	x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat); imag.(f_hat_flat)]
+
 
     cost(x::AbstractVector) = psi(x, zdims, fdims, Beta, Y, Chi, F)
     options = Optim.Options(
