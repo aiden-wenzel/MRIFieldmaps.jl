@@ -17,7 +17,7 @@ Compute the roughness penalty for a 2d image with vectorized operations. See eqa
 """
 function roughness_penalty(
         im::AbstractMatrix;
-        nl_mls::Tuple = ((1, 0), (0, 1))
+		nl_mls::Tuple = ((1, 0), (0, 1), (-1, 1), (1, 1))
     )
     N1, N2 = size(im)
     penalty = zero(real(eltype(im)))
