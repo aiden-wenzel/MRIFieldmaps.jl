@@ -183,7 +183,7 @@ function compute_x_hat(
 
     x_hat_angles = zeros(eltype(Y), N1, N2, K)
     for m in 1:K
-        x_hat_angles[:, :, m] = angle.(Y[:, :, m]) - angle.(H(abs.(x_hat_mags[:, :, K]), F))
+        x_hat_angles[:, :, m] = angle.(Y[:, :, m]) - angle.(H(abs.(x_hat_mags[:, :, m]), F))
     end
 
     return x_hat_mags .* exp.(im .* x_hat_angles)
