@@ -168,7 +168,7 @@ ps = jim(
 #=
 ## B1+ transmit maps: ground truth
 =#
-ncoilt = 1
+ncoilt = 4
 function _xmit(it::Int)
     wx, wy = sincos(2π/ncoilt*it) .* 3maximum(x)
     wire = (a,b) -> biot_savart_wire(a, b, wx, wy)
@@ -262,20 +262,25 @@ pdam = jim(
 )
 
 
+# Combine Y for each coil such that Y is (N, M)
+XOAAT = [Matrix(I, ncoilt, ncoilt); 2*Matrix(I, ncoilt, ncoilt)] * α_target
+# Y is now (N..., by 8). there are 4 transmit and 2 measurements so 8 total measurements.
+ycomb = reshape(ycomb, N..., :)
+
 
 ## Regularized B1+ mapping
-ycomb = dropdims(ycomb, dims = 3)
 beta = 0.8
-MAX_ITTER = 3000
-zk_opt, fj_opt = b1_fit(beta, ycomb, chi, sin, MAX_ITTER)
+MAX_ITTER = 1000
+zk_opt, fj_opt = b1_fit(beta, ycomb, XOAAT, Ffun, MAX_ITTER)
 
 function normalized_rmse(x_true, x_est)
     return norm(x_true -x_est) / norm(x_true)
 end
 
-true_masked = dropdims(b1_true .* emask, dims=3)
-dam_masked = dropdims(b1_dam .* emask, dims=3)
-zk_opt_masked = dropdims(zk_opt .* emask, dims=3)
+
+true_masked = (b1_true .* emask)[:, :, 1]
+dam_masked = (b1_dam .* emask)[:, :, 1]
+zk_opt_masked = (zk_opt .* emask)[:, :, 1]
 
 nrmse_reg = round(normalized_rmse(abs.(true_masked), abs.(zk_opt_masked)), sigdigits=2)
 nrmse_dam = round(normalized_rmse(abs.(true_masked), abs.(dam_masked)), sigdigits=2)
