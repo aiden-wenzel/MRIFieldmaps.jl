@@ -147,7 +147,7 @@ end
 Helper function. See appendix C.
 """
 function H(z::AbstractArray, F::Function)
-    return F.(z) ./ (exp.(im .* z) .+ 1e-12)
+    return @. F(z) / (cis(z) + 1e-12)
 end
 
 """
