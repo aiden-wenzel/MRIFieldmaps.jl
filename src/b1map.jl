@@ -5,7 +5,7 @@ using LinearAlgebra: norm
 using Statistics: median
 import Optim
 
-export roughness_penalty, regularizer, log_loss, unpack, b1_fit
+export roughness_penalty, regularizer, unpack, b1_fit
 
 """
 Compute the roughness penalty for a 2d image with vectorized operations. See eqation 41 in regularized B1 mapping paper.
@@ -66,7 +66,7 @@ Vectorized loss function. See equation 23.
 # Out
 - `loss` the loss for the given zks.
 """
-function log_loss(
+function least_squares_loss(
         zks::AbstractArray, 
         fjs::AbstractArray, 
         Chi::AbstractArray,
@@ -106,7 +106,7 @@ function psi(
         F::Function, 
     )
     zks, fjs = unpack(params, zdims, fdims)
-    return log_loss(zks, fjs, Chi, Y, F) + Beta * regularizer(zks)
+    return least_squares_loss(zks, fjs, Chi, Y, F) + Beta * regularizer(zks)
 end
 
 """
