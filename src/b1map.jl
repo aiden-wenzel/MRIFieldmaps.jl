@@ -302,7 +302,6 @@ function b1_fit(
     # x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat)]
 	x0 = [real.(z_hat_flat); imag.(z_hat_flat); real.(f_hat_flat); imag.(f_hat_flat)]
 
-
     cost(x::AbstractVector) = psi(x, zdims, fdims, Beta, Y, Chi, F)
     options = Optim.Options(
         iterations = MAX_ITTER,
