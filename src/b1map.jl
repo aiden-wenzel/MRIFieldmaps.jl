@@ -275,7 +275,8 @@ function b1_fit(
     
     half_M = div(M, 2)
     Chi_tilde = Chi[1:half_M, :]
-    isapprox(Chi[half_M + 1:end, :], 2 * Chi_tilde) || throw(ArgumentError("The bottom half of Chi must be twice the top half of Chi."))
+    isapprox(Chi[half_M + 1:end, :], 2 * Chi_tilde) ||
+        throw(ArgumentError("The bottom half of Chi must be twice the top half of Chi."))
     
     # Initial guess estimation
     x_hat = compute_x_hat(Y, K, F)
