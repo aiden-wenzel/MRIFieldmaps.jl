@@ -19,6 +19,7 @@ using Test: @test, @testset, @test_throws, @inferred
     zks = cat(reshape(z1, zdims), reshape(z2, zdims), dims=3)
     @test isapprox(regularizer(zks), expected)
 
+	# This just tests that b1_fit runs and returns arrays of proper shape.
     beta = 0.5
     MAX_ITTER = 100
     M = 2
@@ -36,4 +37,6 @@ using Test: @test, @testset, @test_throws, @inferred
     @test size(fjs) == (N1, N2)
     @test eltype(zks) == ComplexF64
     @test eltype(fjs) == ComplexF64
+
+	# TODO: Test b1_fit with noiseless data (y_jm = fj*F(.) + no noise and set beta to be really small)
 end
