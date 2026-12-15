@@ -1,5 +1,8 @@
+# Zygote and ReverseDiff seem to run quicker than ForwardDiff. 
+# There may be optimization issues in b1_fit that cause ForwardDiff to hang when running.
 using Zygote
 using ADTypes: AutoReverseDiff, AutoZygote
+
 using Optim: optimize, LBFGS 
 using LinearAlgebra: norm
 using Statistics: median
