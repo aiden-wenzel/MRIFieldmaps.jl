@@ -305,11 +305,13 @@ function b1_fit(
     cost(x::AbstractVector) = psi(x, zdims, fdims, Beta, Y, Chi, F)
     options = Optim.Options(
         iterations = MAX_ITTER,
-        show_trace = true
+        show_trace = true,
+		store_trace = true
     )
     
     out = Optim.optimize(cost, x0, LBFGS(), options; autodiff = AutoZygote())
     zk_opt, fj_opt = unpack(out.minimizer, zdims, fdims)
+	loss = Optim.f_trace(out)
 
-    return zk_opt, fj_opt
+    return zk_opt, fj_opt, loss
 end
