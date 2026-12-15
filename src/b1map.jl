@@ -235,8 +235,8 @@ function compute_f_hat(
     bottom = zeros(eltype(Y), N1, N2)
 
     for m in 1:M
-        top += real.(conj.(Y[:, :, m]) .* F.(xjm[:, :, m]))
-        bottom += abs.(F.(xjm[:, :, m])) .^ 2
+        top += @. real(conj(Y[:, :, m]) * F(xjm[:, :, m]))
+        bottom += @. abs2(F(xjm[:, :, m]))
     end
 
     return top ./ bottom
