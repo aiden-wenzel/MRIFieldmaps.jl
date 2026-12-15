@@ -171,7 +171,7 @@ function compute_x_hat(
 
     x_hat_mags = zeros(T, N1, N2, K)
     for m in 1:K
-        ratio = real(0.5 .* abs.(Y[:, :, m + K] ./ (Y[:, :, m] .+ 1e-12)))
+		ratio = @. real(0.5 * abs(Y[:, :, m + K]) / abs((Y[:, :, m]) + 1e-12))
         x_hat_mags[:, :, m] = acos.(clamp.(ratio, zero(real(T)), one(real(T)) - 1e-7))
     end
 
