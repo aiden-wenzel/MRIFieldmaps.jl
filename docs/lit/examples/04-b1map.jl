@@ -21,7 +21,7 @@ using MRIFieldmaps: b1_fit
 using MIRTjim: jim, prompt
 using Random: seed!
 using Unitful: mm
-using Plots: RGB, cgrad, default, plot, heatmap
+using Plots: RGB, cgrad, default, plot, heatmap, gui
 using LinearAlgebra, Statistics
 default(markerstrokecolor=:auto, label="")
 
@@ -262,7 +262,6 @@ pdam = jim(
 )
 
 
-# Combine Y for each coil such that Y is (N, M)
 XOAAT = [Matrix(I, ncoilt, ncoilt); 2*Matrix(I, ncoilt, ncoilt)] * α_target
 # Y is now (N..., by 8). there are 4 transmit and 2 measurements so 8 total measurements.
 ycomb = reshape(ycomb, N..., :)
@@ -270,38 +269,58 @@ ycomb = reshape(ycomb, N..., :)
 
 ## Regularized B1+ mapping
 beta = 0.8
-MAX_ITTER = 1000
-zk_opt, fj_opt = b1_fit(beta, ycomb, XOAAT, Ffun, MAX_ITTER)
+MAX_ITTER = 300
+zk_opt, fj_opt, loss = b1_fit(beta, ycomb, XOAAT, Ffun, MAX_ITTER)
 
+# X_true and x_est are (N1, N2, K)
 function normalized_rmse(x_true, x_est)
-    return norm(x_true -x_est) / norm(x_true)
+	K = size(x_true, 3)
+	nrsme = 0.0
+	for k in 1:K
+		coil_rmse = norm(x_true[:, :, k]- x_est[:, :, k]) / norm(x_true[:, :, k])
+		nrsme = nrsme + coil_rmse
+	end
+
+    return nrsme / K
 end
 
 
-true_masked = (b1_true .* emask)[:, :, 1]
-dam_masked = (b1_dam .* emask)[:, :, 1]
-zk_opt_masked = (zk_opt .* emask)[:, :, 1]
+true_masked = (b1_true .* emask)
+dam_masked = (b1_dam .* emask)
+zk_opt_masked = (zk_opt .* emask)
 
-nrmse_reg = round(normalized_rmse(abs.(true_masked), abs.(zk_opt_masked)), sigdigits=2)
-nrmse_dam = round(normalized_rmse(abs.(true_masked), abs.(dam_masked)), sigdigits=2)
 
-# Compute shared color limits so B1+ maps and error maps are directly comparable
-b1_clims = (0, maximum(abs, true_masked))
-err_dam = abs.(abs.(true_masked) .- abs.(dam_masked))
-err_reg = abs.(abs.(true_masked) .- abs.(zk_opt_masked))
-err_max = max(maximum(abs, err_dam), maximum(abs, err_reg))
-err_clims = (0, err_max)
+pdam = jim(
+   jim(x, y, abs.(true_masked), "True B1 Map";
+	   ncol = ncoilt, prompt=false, clim),
+   jim(x, y, abs.(dam_masked), "DAM Estimate";
+	   ncol = ncoilt, prompt=false, clim),
+   jim(x, y, abs.(true_masked) - abs.(dam_masked), "True - Est.";
+	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
+   layout = (3, 1),
+  )
+println("DAM NRMSE: ", normalized_rmse(true_masked, dam_masked))
 
-p1 = heatmap(x, y, abs.(true_masked)', title="True B1+ Map", c=:grays, clims=b1_clims, aspect_ratio=:equal)
-p2 = heatmap(x, y, abs.(dam_masked)', title="DAM B1+ Map", c=:grays, clims=b1_clims, aspect_ratio=:equal)
-p3 = heatmap(x, y, abs.(zk_opt_masked)', title="Regularized B1+ Map", c=:grays, clims=b1_clims, aspect_ratio=:equal)
+preg = jim(
+   jim(x, y, abs.(true_masked), "True B1 Map";
+	   ncol = ncoilt, prompt=false, clim),
+   jim(x, y, abs.(zk_opt_masked), "Regularized Estimate";
+	   ncol = ncoilt, prompt=false, clim,),
+   jim(x, y, abs.(true_masked) - abs.(zk_opt_masked), "True - Ext.";
+	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
+   layout = (3, 1),
+  )
+println("Regularized NRMSE: ", normalized_rmse(true_masked, zk_opt_masked))
 
-p4 = plot(framestyle=:none) # Empty placeholder for the 6th slot in the 2x3 grid
-p5 = heatmap(x, y, err_dam', title="DAM Error, NRMSE=$nrmse_dam", c=:hot, clims=err_clims, aspect_ratio=:equal)
-p6 = heatmap(x, y, err_reg', title="Reg Error, NRMSE=$nrmse_reg", c=:hot, clims=err_clims, aspect_ratio=:equal)
+loss = plot(
+			1:MAX_ITTER+1,
+			loss,
+			title = "Loss per iteration",
+			xlabel = "Iteration",
+			ylabel = "Cost")
+gui(loss)
+println("Press Enter to close loss figure...")
+readline()
 
-plot(p1, p2, p3, p4, p5, p6, layout=(2, 3), size=(1200, 750))
-#=
-## Discussion
-todo
-=#
+# ## Discussion
+# todo
