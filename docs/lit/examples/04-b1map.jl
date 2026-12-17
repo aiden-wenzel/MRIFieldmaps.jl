@@ -274,11 +274,13 @@ zk_opt, fj_opt, loss = b1_fit(beta, ycomb, XOAAT, Ffun, MAX_ITTER)
 
 # X_true and x_est are (N1, N2, K)
 function normalized_rmse(x_true, x_est)
-	K = size(x_true, 3)
+	N1, N2, K = size(x_true)
 	nrsme = 0.0
 	for k in 1:K
-		coil_rmse = norm(x_true[:, :, k]- x_est[:, :, k]) / norm(x_true[:, :, k])
-		nrsme = nrsme + coil_rmse
+		coil_rmse = sqrt(1 / (N1 * N2) * sum(abs2, x_true[:, :, k] - x_est[:, :, k]))
+		xmax = maximum(x_true[:, :, k])
+		xmin = minimum(x_true[:, :, k])
+		nrsme = nrsme + coil_rmse / (xmax - xmin)
 	end
 
     return nrsme / K
@@ -299,7 +301,7 @@ pdam = jim(
 	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
    layout = (3, 1),
   )
-println("DAM NRMSE: ", normalized_rmse(true_masked, dam_masked))
+println("Average DAM NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(dam_masked)))
 
 preg = jim(
    jim(x, y, abs.(true_masked), "True B1 Map";
@@ -310,14 +312,15 @@ preg = jim(
 	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
    layout = (3, 1),
   )
-println("Regularized NRMSE: ", normalized_rmse(true_masked, zk_opt_masked))
+println("Average regularized NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(zk_opt_masked)))
 
 loss = plot(
 			1:MAX_ITTER+1,
 			loss,
 			title = "Loss per iteration",
 			xlabel = "Iteration",
-			ylabel = "Cost")
+			ylabel = "Cost",
+			yscale = :log10)
 gui(loss)
 println("Press Enter to close loss figure...")
 readline()
