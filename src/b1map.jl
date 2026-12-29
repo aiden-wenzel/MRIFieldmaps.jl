@@ -133,8 +133,8 @@ function unpack(
     zn = N1 * N2 * K
 
     # Direct vector slicing creates clean, Zygote-friendly adjoints
-    zks_real = params[1:zn]
-    zks_im   = params[zn+1 : 2*zn]
+    zks_real = @view params[1:zn]
+    zks_im   = @view params[(zn+1) : (2*zn)]
     zks      = reshape(complex.(zks_real, zks_im), zdims)
 
     fjs_real = params[2*zn+1 : 2*zn+fn]
