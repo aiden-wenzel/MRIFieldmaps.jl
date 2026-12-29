@@ -51,8 +51,7 @@ Compute the total roughness penalty over each coil slice using sum generator syn
 - `cost` Returns the total roughness penalty across each coil.
 """
 function regularizer(zks::AbstractArray)
-    K = size(zks, 3)
-    return sum(roughness_penalty(@view zks[:, :, k]) for k in 1:K)
+    return sum(roughness_penalty, eachslice(zks; dims=3))
 end
 
 """
