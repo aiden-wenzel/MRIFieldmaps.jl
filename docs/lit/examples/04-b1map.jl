@@ -326,9 +326,6 @@ loss = plot(
 			xlabel = "Iteration",
 			ylabel = "Cost",
 			yscale = :log10)
-gui(loss)
-println("Press Enter to close loss figure...")
-readline()
 
 # ## Discussion
 # todo
