@@ -35,7 +35,7 @@ function roughness_penalty(
         left   = @view im[1:(N1-2*abs_n), 1:(N2-2*abs_m)]
         right  = @view im[(1+2*abs_n):N1, (1+2*abs_m):N2]
 
-        penalty += sum(abs2, 2 .* center .- left .- right)
+        penalty += sum(abs2, (@. 2 * center - left - right))
     end
 
     return penalty
