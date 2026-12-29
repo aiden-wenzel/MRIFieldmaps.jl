@@ -195,16 +195,16 @@ end
 """
 function compute_composite_map(
         z_hat::AbstractArray,
-        chi::AbstractArray
+        Chi::AbstractArray
     )
     N1, N2, K = size(z_hat)
-    M = size(chi, 1)
-    K == size(chi, 2) || throw(ArgumentError("K's don't match."))
+    M = size(Chi, 1)
+    K == size(Chi, 2) || throw(ArgumentError("K's don't match."))
 
     x = zeros(eltype(z_hat), N1, N2, M)
     for k in 1:K
         z_flat = reshape(z_hat[:, :, k], :, 1)  # (N1*N2) x 1
-        x_perm = chi[:, k] * z_flat'            # M x (N1*N2)
+        x_perm = Chi[:, k] * z_flat'            # M x (N1*N2)
         x_perm = reshape(x_perm, M, N1, N2)       # M x N1 x N2
         x += permutedims(x_perm, (2, 3, 1))      # N1 x N2 x M
     end
@@ -226,11 +226,11 @@ Calculate the starting f for the optimization algorithm.
 function compute_f_hat(
         Y::AbstractArray,
         z_hat::AbstractArray,
-        chi::AbstractArray,
+        Chi::AbstractArray,
         F::Function
     )
     N1, N2, M = size(Y)
-    xjm = compute_composite_map(z_hat, chi)
+    xjm = compute_composite_map(z_hat, Chi)
 
     top = zeros(eltype(Y), N1, N2)
     bottom = zeros(eltype(Y), N1, N2)
