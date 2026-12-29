@@ -21,7 +21,7 @@ using MRIFieldmaps: b1_fit
 using MIRTjim: jim, prompt
 using Random: seed!
 using Unitful: mm
-using Plots: RGB, cgrad, default, plot, heatmap, gui
+using Plots: RGB, cgrad, default, plot, gui
 using LinearAlgebra, Statistics
 default(markerstrokecolor=:auto, label="")
 
