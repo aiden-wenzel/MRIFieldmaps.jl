@@ -31,9 +31,9 @@ function roughness_penalty(
         abs_n, abs_m = abs(n_l), abs(m_l)
 
         # Slice views to compute 2*z[n,m] - z[n-n_l, m-m_l] - z[n+n_l, m+m_l] without loops
-        center = @view im[1+abs_n:N1-abs_n, 1+abs_m:N2-abs_m]
-        left   = @view im[1:N1-2*abs_n,     1:N2-2*abs_m]
-        right  = @view im[1+2*abs_n:N1,     1+2*abs_m:N2]
+        center = @view im[(1+abs_n):(N1-abs_n), (1+abs_m):(N2-abs_m)]
+        left   = @view im[1:(N1-2*abs_n), 1:(N2-2*abs_m)]
+        right  = @view im[(1+2*abs_n):N1, (1+2*abs_m):N2]
 
         penalty += sum(abs2, 2 .* center .- left .- right)
     end
