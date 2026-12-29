@@ -1,4 +1,4 @@
-# Zygote and ReverseDiff seem to run quicker than ForwardDiff. 
+# AutoZygote and AutoReverseDiff seem to run quicker than ForwardDiff. 
 # There may be optimization issues in b1_fit that cause ForwardDiff to hang when running.
 using ADTypes: AutoReverseDiff, AutoZygote
 using Optim: optimize, LBFGS 
