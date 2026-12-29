@@ -314,8 +314,8 @@ preg = jim(
    jim(x, y, abs.(true_masked) - abs.(zk_opt_masked), "True - Ext.";
 	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
    layout = (3, 1),
-  )
-println("Average regularized NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(zk_opt_masked)))
+    plot_title = "Average regularized NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(zk_opt_masked))
+   )
 
 loss = plot(
 			1:MAX_ITTER+1,
