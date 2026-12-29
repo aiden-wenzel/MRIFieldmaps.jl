@@ -13,6 +13,7 @@ Compute the roughness penalty for a 2d image with vectorized operations. See eqa
 
 # In
 - `im` 2d image of size (N1, N2)
+# Option
 - `nl_mls` Coordinate offsets to compute roughness. Defaults to top, bottom, left, and right.
 
 # Out
