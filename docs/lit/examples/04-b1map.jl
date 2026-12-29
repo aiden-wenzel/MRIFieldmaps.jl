@@ -267,6 +267,9 @@ XOAAT = [Matrix(I, ncoilt, ncoilt); 2*Matrix(I, ncoilt, ncoilt)] * α_target
 ycomb = reshape(ycomb, N..., :)
 
 
+#=
+## Regularized B1+ mapping
+=#
 ## Regularized B1+ mapping
 beta = 0.8
 MAX_ITTER = 300
