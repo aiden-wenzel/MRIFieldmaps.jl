@@ -294,6 +294,8 @@ true_masked = (b1_true .* emask)
 dam_masked = (b1_dam .* emask)
 zk_opt_masked = (zk_opt .* emask)
 
+dam_nrmse = round(normalized_rmse(abs.(true_masked), abs.(dam_masked)); sigdigits=3)
+reg_nrmse = round(normalized_rmse(abs.(true_masked), abs.(zk_opt_masked)); sigdigits=3)
 
 pdam = jim(
    jim(x, y, abs.(true_masked), "True B1 Map";
@@ -303,8 +305,8 @@ pdam = jim(
    jim(x, y, abs.(true_masked) - abs.(dam_masked), "True - Est.";
 	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
    layout = (3, 1),
+   plot_title = "Average DAM NRMSE across K coils: $dam_nrmse" 
   )
-println("Average DAM NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(dam_masked)))
 
 preg = jim(
    jim(x, y, abs.(true_masked), "True B1 Map";
@@ -314,7 +316,7 @@ preg = jim(
    jim(x, y, abs.(true_masked) - abs.(zk_opt_masked), "True - Ext.";
 	   ncol = ncoilt, prompt=false, color, clim=(-1,1).*0.1),
    layout = (3, 1),
-    plot_title = "Average regularized NRMSE across K coils: ", normalized_rmse(abs.(true_masked), abs.(zk_opt_masked))
+    plot_title = "Average regularized NRMSE across K coils: $reg_nrmse"
    )
 
 loss = plot(
