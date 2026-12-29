@@ -270,7 +270,6 @@ ycomb = reshape(ycomb, N..., :)
 #=
 ## Regularized B1+ mapping
 =#
-## Regularized B1+ mapping
 beta = 0.8
 MAX_ITTER = 300
 zk_opt, fj_opt, loss = b1_fit(beta, ycomb, XOAAT, Ffun, MAX_ITTER)
@@ -327,5 +326,9 @@ loss = plot(
 			ylabel = "Cost",
 			yscale = :log10)
 
-# ## Discussion
-# todo
+#= 
+## Discussion
+Regularization algorithm converges within 100 iterations. Most of the error occurs around the edge of the head.
+This is ok since we're mostly concerned with the maps within the head.
+Errors can be fixed by implementing the full roughness penalty function found within the paper.
+=#
